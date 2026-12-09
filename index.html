@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دعوة زفاف عبدالرحمن وروقية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --burgundy-dark: #3a0710;
+      --burgundy: #580c19;
+      --burgundy-soft: #741425;
+      --nude-bg: #f6ebe4;
+      --nude-card: #fdf8f5;
+      --nude-rose: #e6c2b5;
+      --gold: #cfa365;
+      --gold-dark: #a67c42;
+      --text-dark: #2c1318;
+      --text-muted: #6e5358;
+      --success: #24633b;
+      --danger: #9e2a2b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(230, 194, 181, 0.35), transparent 45%),
+        radial-gradient(circle at bottom right, rgba(88, 12, 25, 0.14), transparent 50%),
+        var(--nude-bg);
+      color: var(--text-dark);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 14px;
+      overflow-x: hidden;
+    }
+
+    .scene {
+      width: 100%;
+      max-width: 500px;
+      position: relative;
+    }
+
+    /* ==================== الظرف التفاعلي ==================== */
+    .envelope-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+
+    .envelope-container {
+      width: 100%;
+      max-width: 390px;
+      aspect-ratio: 4 / 5.1;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-container:hover {
+      transform: translateY(-4px);
+    }
+
+    .envelope-body {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(165deg, var(--burgundy-soft) 0%, var(--burgundy) 55%, var(--burgundy-dark) 100%);
+      border-radius: 22px;
+      box-shadow: 0 24px 50px rgba(58, 7, 16, 0.28);
+      position: relative;
+      overflow: hidden;
+      border: 1.5px solid rgba(207, 163, 101, 0.5);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 28px 22px;
+      color: var(--nude-card);
+    }
+
+    .envelope-frame {
+      position: absolute;
+      inset: 12px;
+      border: 1px solid rgba(207, 163, 101, 0.55);
+      border-radius: 16px;
+      pointer-events: none;
+    }
+
+    .corner-floral {
+      position: absolute;
+      width: 145px;
+      height: 145px;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .corner-floral.top-left {
+      top: -6px;
+      left: -6px;
+    }
+
+    .corner-floral.bottom-right {
+      bottom: -6px;
+      right: -6px;
+      transform: rotate(180deg);
+    }
+
+    .envelope-content {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 18px 16px;
+      border-radius: 16px;
+      background: rgba(58, 7, 16, 0.38);
+      backdrop-filter: blur(2px);
+    }
+
+    .envelope-tag {
+      font-size: 0.85rem;
+      color: var(--nude-rose);
+    }
+
+    .envelope-guest-name {
+      font-family: 'Amiri', serif;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+    }
+
+    .envelope-couple {
+      font-family: 'Amiri', serif;
+      font-size: 1.2rem;
+      color: var(--gold);
+    }
+
+    .wax-seal {
+      margin-top: 10px;
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #e4be86, var(--gold-dark));
+      box-shadow:
+        0 8px 20px rgba(0, 0, 0, 0.35),
+        inset 0 2px 4px rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--burgundy-dark);
+      font-family: 'Amiri', serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      border: 2px solid rgba(255, 248, 240, 0.65);
+      animation: pulseSeal 2.2s infinite ease-in-out;
+    }
+
+    @keyframes pulseSeal {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+
+    .tap-hint {
+      margin-top: 16px;
+      font-size: 0.95rem;
+      color: var(--burgundy);
+      font-weight: 700;
+    }
+
+    .envelope-container.opening {
+      animation: envelopeOpenAnim 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes envelopeOpenAnim {
+      0% { transform: scale(1); opacity: 1; }
+      40% { transform: scale(1.04) translateY(-6px); opacity: 1; }
+      100% { transform: scale(0.88) translateY(-28px); opacity: 0; }
+    }
+
+    /* ==================== البطاقة المفتوحة ==================== */
+    .invitation-card {
+      display: none;
+      background: var(--nude-card);
+      border-radius: 22px;
+      padding: 36px 20px 30px;
+      box-shadow: 0 20px 50px rgba(58, 7, 16, 0.14);
+      border: 1.5px solid rgba(207, 163, 101, 0.55);
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      animation: cardReveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cardReveal {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card-inner-border {
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(207, 163, 101, 0.45);
+      border-radius: 16px;
+      pointer-events: none;
+    }
+
+    .card-floral-top {
+      position: absolute;
+      top: -8px;
+      left: -8px;
+      width: 130px;
+      height: 130px;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .card-floral-bottom {
+      position: absolute;
+      bottom: -8px;
+      right: -8px;
+      width: 130px;
+      height: 130px;
+      transform: rotate(180deg);
+      opacity: 0.9;
+      pointer-events: none;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .bismillah {
+      font-family: 'Amiri', serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--burgundy);
+      margin-bottom: 8px;
+    }
+
+    .dua-text {
+      font-family: 'Amiri', serif;
+      font-size: 1.08rem;
+      color: var(--burgundy-soft);
+      margin-bottom: 16px;
+      line-height: 1.65;
+    }
+
+    .feelings-box {
+      background: rgba(230, 194, 181, 0.22);
+      border: 1px solid rgba(207, 163, 101, 0.35);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      line-height: 1.75;
+      font-size: 0.96rem;
+      color: var(--text-dark);
+    }
+
+    .honor-text {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .wedding-of-text {
+      font-family: 'Amiri', serif;
+      font-size: 1.25rem;
+      color: var(--gold-dark);
+      margin-bottom: 10px;
+    }
+
+    .couple-names-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .groom-bride-name {
+      font-family: 'Amiri', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--burgundy);
+      line-height: 1.2;
+    }
+
+    .guest-personalized {
+      background: #fff;
+      border: 1px dashed var(--gold);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 18px;
+    }
+
+    .guest-personalized small {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .guest-personalized strong {
+      font-family: 'Amiri', serif;
+      font-size: 1.3rem;
+      color: var(--burgundy);
+    }
+
+    /* إطار التاريخ المربع بأسلوب التوقيت */
+    .date-badge-square {
+      width: 156px;
+      height: 156px;
+      margin: 14px auto 16px;
+      background: linear-gradient(155deg, var(--burgundy-soft), var(--burgundy-dark));
+      color: var(--nude-card);
+      border-radius: 20px;
+      border: 2px solid var(--gold);
+      box-shadow: 0 12px 26px rgba(58, 7, 16, 0.22);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      position: relative;
+    }
+
+    .date-badge-square::before {
+      content: "";
+      position: absolute;
+      inset: 6px;
+      border: 1px solid rgba(207, 163, 101, 0.45);
+      border-radius: 15px;
+      pointer-events: none;
+    }
+
+    .date-day-num {
+      font-family: 'Amiri', serif;
+      font-size: 2.7rem;
+      font-weight: 700;
+      line-height: 1.05;
+      color: #fff;
+    }
+
+    .date-month-year {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--nude-rose);
+      margin-top: 4px;
+    }
+
+    .date-time-tag {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      padding: 3px 10px;
+      border-radius: 20px;
+      background: rgba(207, 163, 101, 0.2);
+      color: var(--gold);
+      border: 1px solid rgba(207, 163, 101, 0.4);
+    }
+
+    .calendar-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #fff;
+      color: var(--burgundy);
+      border: 1.5px solid var(--gold);
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 18px;
+    }
+
+    .calendar-btn:hover {
+      background: var(--nude-bg);
+    }
+
+    /* العد التنازلي حتى 15 يناير 2027 الساعة 10 مساءً */
+    .countdown-box {
+      background: #fff;
+      border: 1px solid rgba(207, 163, 101, 0.45);
+      border-radius: 16px;
+      padding: 14px 10px;
+      margin-bottom: 20px;
+    }
+
+    .countdown-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--gold-dark);
+      margin-bottom: 10px;
+    }
+
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .time-unit {
+      background: var(--nude-bg);
+      border: 1px solid rgba(207, 163, 101, 0.35);
+      border-radius: 12px;
+      padding: 8px 4px;
+    }
+
+    .time-unit span {
+      display: block;
+      font-family: 'Amiri', serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--burgundy);
+      line-height: 1.2;
+    }
+
+    .time-unit small {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* الأقسام الداخلية (البرنامج - الموقع - التعليمات) */
+    .section-card {
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(207, 163, 101, 0.35);
+      border-radius: 16px;
+      padding: 16px 14px;
+      margin-bottom: 16px;
+    }
+
+    .section-heading {
+      font-family: 'Amiri', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--burgundy);
+      margin-bottom: 12px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .section-heading::after {
+      content: "";
+      display: block;
+      height: 2px;
+      width: 65%;
+      margin: 4px auto 0;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+    }
+
+    .program-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.94rem;
+    }
+
+    .program-list li {
+      background: var(--nude-card);
+      border: 1px solid rgba(207, 163, 101, 0.25);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .program-time {
+      font-weight: 700;
+      color: var(--burgundy-soft);
+      white-space: nowrap;
+      font-size: 0.88rem;
+    }
+
+    /* باركود الموقع */
+    .location-qr-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 10px auto 12px;
+      padding: 10px;
+      background: #fff;
+      border-radius: 12px;
+      width: fit-content;
+      border: 1px solid rgba(207, 163, 101, 0.45);
+    }
+
+    .venue-details {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+
+    .venue-sub {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    .map-open-link {
+      display: inline-block;
+      padding: 7px 16px;
+      border-radius: 20px;
+      background: var(--nude-bg);
+      color: var(--burgundy);
+      text-decoration: none;
+      font-size: 0.86rem;
+      font-weight: 700;
+      border: 1px solid rgba(88, 12, 25, 0.2);
+    }
+
+    .instructions-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.92rem;
+      color: var(--text-dark);
+    }
+
+    .instructions-list li {
+      background: #fdf2f3;
+      border: 1px solid rgba(88, 12, 25, 0.12);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .finale-phrase {
+      font-family: 'Amiri', serif;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--burgundy);
+      margin: 14px 0 10px;
+    }
+
+    .gold-divider {
+      height: 1px;
+      width: 72%;
+      margin: 16px auto;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+    }
+
+    /* تأكيد الحضور والباركود الشخصي للضيف */
+    .seats-box {
+      margin-bottom: 14px;
+    }
+
+    .seats-box label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .seats-box select {
+      width: 100%;
+      max-width: 240px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--gold);
+      background: #fff;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.96rem;
+      color: var(--text-dark);
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      flex: 1;
+      min-width: 130px;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 12px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-burgundy {
+      background: linear-gradient(135deg, var(--burgundy-soft), var(--burgundy));
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(88, 12, 25, 0.25);
+    }
+
+    .btn-nude {
+      background: var(--nude-bg);
+      color: var(--text-dark);
+      border: 1px solid rgba(166, 124, 66, 0.35);
+    }
+
+    .qr-card {
+      display: none;
+      margin-top: 16px;
+      padding: 18px 14px;
+      background: #fff;
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+    }
+
+    .confirmed-pill {
+      display: inline-block;
+      background: #e7f5ec;
+      color: var(--success);
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 10px;
+    }
+
+    #qrcode {
+      display: flex;
+      justify-content: center;
+      margin: 12px auto;
+      padding: 10px;
+      background: var(--nude-card);
+      border-radius: 12px;
+      width: fit-content;
+      border: 1px solid rgba(207, 163, 101, 0.35);
+    }
+
+    .btn-download {
+      width: 100%;
+      margin-top: 8px;
+      background: var(--burgundy-dark);
+      color: var(--nude-card);
+    }
+
+    .declined-card {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      background: #fdf2f2;
+      border: 1px solid #ecc9c9;
+      border-radius: 14px;
+      color: var(--danger);
+      font-size: 0.94rem;
+    }
+
+    .status-box {
+      background: var(--nude-card);
+      border-radius: 20px;
+      padding: 32px 20px;
+      text-align: center;
+      border: 1px solid rgba(207, 163, 101, 0.45);
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- قالب ورود البرغندي والنيود والذهبي -->
+  <svg width="0" height="0" style="position:absolute; visibility:hidden;">
+    <defs>
+      <g id="floral-cluster">
+        <path d="M22 65 Q5 45 14 22 Q32 36 22 65 Z" fill="#d9b2a3" opacity="0.88"/>
+        <path d="M48 34 Q36 12 56 6 Q64 24 48 34 Z" fill="#cfa365" opacity="0.72"/>
+        <path d="M68 52 Q88 38 104 48 Q86 62 68 52 Z" fill="#e6c2b5" opacity="0.85"/>
+        <path d="M18 92 Q4 82 8 64 Q24 72 18 92 Z" fill="#8c3b48" opacity="0.75"/>
+        <g transform="translate(46, 44)">
+          <circle cx="0" cy="0" r="24" fill="#eecbc0"/>
+          <path d="M-18 -4 C-20 -18, 6 -22, 14 -8 C20 4, 8 18, -6 16 C-16 14, -20 4, -18 -4 Z" fill="#e2b4a6"/>
+          <path d="M-11 -3 C-12 -13, 5 -15, 10 -5 C14 3, 5 12, -4 11 C-11 10, -13 3, -11 -3 Z" fill="#d49d8d"/>
+          <path d="M-5 -2 C-6 -8, 3 -9, 6 -3 C8 2, 3 7, -2 6 C-6 6, -7 2, -5 -2 Z" fill="#b87c6c"/>
+        </g>
+        <g transform="translate(24, 82)">
+          <circle cx="0" cy="0" r="21" fill="#6d0e1f"/>
+          <path d="M-15 -3 C-17 -15, 5 -18, 12 -7 C17 3, 7 15, -5 13 C-13 12, -16 3, -15 -3 Z" fill="#540917"/>
+          <path d="M-9 -2 C-10 -11, 4 -12, 8 -4 C11 2, 4 10, -3 9 C-9 8, -11 2, -9 -2 Z" fill="#3c050f"/>
+          <path d="M-4 -1 C-5 -6, 2 -7, 4 -2 C6 1, 2 5, -1 5 C-4 4, -5 1, -4 -1 Z" fill="#8b192d"/>
+        </g>
+        <circle cx="84" cy="24" r="4" fill="#f7dfd6"/>
+        <circle cx="95" cy="31" r="3.2" fill="#cfa365"/>
+        <circle cx="76" cy="35" r="3.5" fill="#f7dfd6"/>
+        <circle cx="62" cy="84" r="3.8" fill="#f7dfd6"/>
+        <circle cx="73" cy="78" r="3" fill="#e6c2b5"/>
+        <path d="M35 65 Q68 58 106 32" stroke="#cfa365" stroke-width="1.2" fill="none" opacity="0.7"/>
+      </g>
+    </defs>
+  </svg>
+
+  <div class="scene">
+    <!-- شاشة التحميل -->
+    <div id="loadingBox" class="status-box">
+      <p id="loadingText">جاري تجهيز دعوة زفاف عبدالرحمن وروقية...</p>
+    </div>
+
+    <!-- 1. الظرف التفاعلي -->
+    <div id="envelopeScreen" class="envelope-screen" style="display: none;">
+      <div id="envelope" class="envelope-container" onclick="openEnvelope()">
+        <div class="envelope-body">
+          <div class="envelope-frame"></div>
+
+          <svg class="corner-floral top-left" viewBox="0 0 120 120">
+            <use href="#floral-cluster"></use>
+          </svg>
+          <svg class="corner-floral bottom-right" viewBox="0 0 120 120">
+            <use href="#floral-cluster"></use>
+          </svg>
+
+          <div class="envelope-content">
+            <span class="envelope-tag">دعوة خاصة إلى</span>
+            <div id="envGuestName" class="envelope-guest-name">الضيف الكريم</div>
+            <div class="envelope-couple">عبدالرحمن &amp; رُوقية</div>
+            <div class="wax-seal">افتح</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tap-hint">✨ المس الظرف لفتح الدعوة</div>
+    </div>
+
+    <!-- 2. بطاقة الدعوة الكاملة -->
+    <div id="invitationCard" class="invitation-card">
+      <div class="card-inner-border"></div>
+
+      <svg class="card-floral-top" viewBox="0 0 120 120">
+        <use href="#floral-cluster"></use>
+      </svg>
+      <svg class="card-floral-bottom" viewBox="0 0 120 120">
+        <use href="#floral-cluster"></use>
+      </svg>
+
+      <div class="card-content">
+        <div class="bismillah">بسم الله الرحمن الرحيم</div>
+        <p class="dua-text">بارك الله لهما وبارك عليهما وجمع بينهما في خير</p>
+
+        <div class="feelings-box">
+          بمشاعر مليئة بالفرح والسرور
+          <br>
+          ولأن الفرحة لا تكتمل إلا بحضوركم
+        </div>
+
+        <p class="honor-text">نتشرف بدعوتكم</p>
+        <p class="wedding-of-text">لحضور حفل زفاف</p>
+
+        <div class="couple-names-row">
+          <span class="groom-bride-name">عبدالرحمن</span>
+          <span class="groom-bride-name">رُوقية</span>
+        </div>
+
+        <div class="guest-personalized">
+          <small>المدعو الكريم</small>
+          <strong id="cardGuestName">اسم الضيف</strong>
+        </div>
+
+        <!-- التاريخ المربع بأسلوب التوقيت -->
+        <div class="date-badge-square" aria-label="15 يناير 2027">
+          <span class="date-day-num">15</span>
+          <span class="date-month-year">يناير 2027</span>
+          <span class="date-time-tag">حتى 10:00 مساءً</span>
+        </div>
+
+        <!-- إضافة إلى تقويم الجوال -->
+        <div>
+          <button type="button" class="calendar-btn" onclick="addToMobileCalendar()">
+            📅 إضافة إلى تقويم الجوال
+          </button>
+        </div>
+
+        <!-- العد التنازلي حتى 15 يناير 2027 الساعة 10 مساءً -->
+        <div class="countdown-box">
+          <div class="countdown-title">العد التنازلي لحفل الزفاف (15 يناير 2027 — 10:00 مساءً)</div>
+          <div class="countdown-grid">
+            <div class="time-unit">
+              <span id="cdDays">00</span>
+              <small>يوم</small>
+            </div>
+            <div class="time-unit">
+              <span id="cdHours">00</span>
+              <small>ساعة</small>
+            </div>
+            <div class="time-unit">
+              <span id="cdMinutes">00</span>
+              <small>دقيقة</small>
+            </div>
+            <div class="time-unit">
+              <span id="cdSeconds">00</span>
+              <small>ثانية</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- برنامج الحفل -->
+        <div class="section-card">
+          <h2 class="section-heading">برنامج الحفل</h2>
+          <ul class="program-list">
+            <li>
+              <span>استقبال الضيوف</span>
+              <span class="program-time">بعد صلاة العشاء</span>
+            </li>
+            <li>
+              <span>الزفة</span>
+              <span class="program-time">11:00 مساء</span>
+            </li>
+            <li>
+              <span>العشاء</span>
+              <span class="program-time">12:00 منتصف الليل</span>
+            </li>
+          </ul>
+        </div>
+
+        <!-- الموقع وباركود الخريطة -->
+        <div class="section-card">
+          <h2 class="section-heading">الموقع</h2>
+          <div id="locationQr" class="location-qr-wrap"></div>
+          <p class="venue-details">
+            <strong>فندق فوكو بوابة جدة</strong>
+            <br>
+            <span class="venue-sub">البوابة الغربية - قاعة ميسان - P4</span>
+          </p>
+          <a
+            href="https://maps.app.goo.gl/3jekofRDkV3uAHBo9?g_st=ac"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="map-open-link"
+          >
+            📍 فتح الموقع في خرائط جوجل
+          </a>
+        </div>
+
+        <!-- تعليمات الحفل -->
+        <div class="section-card">
+          <h2 class="section-heading">تعليمات الحفل</h2>
+          <ul class="instructions-list">
+            <li>جنة الأطفال منازلهم</li>
+            <li>ممنوع التصوير</li>
+            <li>الدخول باستخدام باركود الدعوة الخاص بكِ</li>
+          </ul>
+        </div>
+
+        <p class="finale-phrase">بحضوركم تكتمل فرحتنا</p>
+
+        <div class="gold-divider"></div>
+
+        <!-- تأكيد الحضور والاعتذار -->
+        <div id="rsvpControls">
+          <div class="seats-box" id="seatsBox">
+            <label for="seatsSelect">عدد الحضور:</label>
+            <select id="seatsSelect"></select>
+          </div>
+
+          <div class="actions-row">
+            <button type="button" class="btn btn-burgundy" onclick="sendRSVP('confirmed')">تأكيد الحضور</button>
+            <button type="button" class="btn btn-nude" onclick="sendRSVP('declined')">الاعتذار</button>
+          </div>
+        </div>
+
+        <!-- باركود الدخول الخاص بالضيف بعد التأكيد -->
+        <div id="qrCard" class="qr-card">
+          <div class="confirmed-pill">✓ تم تأكيد حضوركم بنجاح</div>
+          <p id="qrGuestSummary" style="font-size: 0.92rem; line-height: 1.6;"></p>
+          <div id="qrcode"></div>
+          <button type="button" class="btn btn-download" onclick="saveCardImage()">📥 حفظ بطاقة الدخول كصورة</button>
+        </div>
+
+        <!-- حالة الاعتذار -->
+        <div id="declinedCard" class="declined-card">
+          تم تسجيل اعتذاركم عن الحضور، ونسأل الله أن يديم أفراحكم.
+          <br><br>
+          <button type="button" class="btn btn-nude" style="padding: 8px 14px; font-size: 0.85rem;" onclick="editResponse()">تغيير الرد</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // 1. مفاتيح Supabase
+    // ==========================================
+    const SUPABASE_URL = 'https://yiofgwghpdzzrkeeghds.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_V2OjAe7JWCBkOQS0Iibh_g_ahIcg-Mx';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const MAP_URL = 'https://maps.app.goo.gl/3jekofRDkV3uAHBo9?g_st=ac';
+    // موعد الهدف للعد التنازلي: 15 يناير 2027 الساعة 10:00 مساءً بتوقيت السعودية (+03:00)
+    const TARGET_DATE = new Date('2027-01-15T22:00:00+03:00').getTime();
+
+    let guestData = null;
+    const guestId = new URLSearchParams(window.location.search).get('id');
+
+    // ==========================================
+    // 2. توليد باركود الموقع وتشغيل العد التنازلي
+    // ==========================================
+    function renderLocationQR() {
+      const locQrBox = document.getElementById('locationQr');
+      if (locQrBox && typeof QRCode !== 'undefined') {
+        locQrBox.innerHTML = '';
+        new QRCode(locQrBox, {
+          text: MAP_URL,
+          width: 135,
+          height: 135,
+          colorDark: '#3a0710',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+    }
+
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = TARGET_DATE - now;
+
+      const daysEl = document.getElementById('cdDays');
+      const hoursEl = document.getElementById('cdHours');
+      const minutesEl = document.getElementById('cdMinutes');
+      const secondsEl = document.getElementById('cdSeconds');
+
+      if (!daysEl || !hoursEl || !minutesEl || !secondsEl) return;
+
+      if (diff <= 0) {
+        daysEl.innerText = '00';
+        hoursEl.innerText = '00';
+        minutesEl.innerText = '00';
+        secondsEl.innerText = '00';
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      daysEl.innerText = String(days).padStart(2, '0');
+      hoursEl.innerText = String(hours).padStart(2, '0');
+      minutesEl.innerText = String(minutes).padStart(2, '0');
+      secondsEl.innerText = String(seconds).padStart(2, '0');
+    }
+
+    // ==========================================
+    // 3. إضافة الحدث إلى تقويم الجوال (.ics)
+    // ==========================================
+    function addToMobileCalendar() {
+      // 15 يناير 2027 الساعة 19:00 إلى 22:00 بتوقيت السعودية (+03:00) يعادل 16:00 إلى 19:00 UTC
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Wedding Invitation//AR',
+        'BEGIN:VEVENT',
+        'DTSTART:20270115T160000Z',
+        'DTEND:20270115T190000Z',
+        'SUMMARY:حفل زفاف عبدالرحمن وروقية',
+        'DESCRIPTION:بحضوركم تكتمل فرحتنا - فندق فوكو بوابة جدة (البوابة الغربية - قاعة ميسان - P4)',
+        'LOCATION:فندق فوكو بوابة جدة - البوابة الغربية - قاعة ميسان - P4',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'حفل-زفاف-عبدالرحمن-وروقة.ics';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // ==========================================
+    // 4. تحميل بيانات الضيف وتفاعل الظرف والرد
+    // ==========================================
+    async function initInvitation() {
+      renderLocationQR();
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+
+      const loadingText = document.getElementById('loadingText');
+
+      if (!guestId) {
+        if (loadingText) {
+          loadingText.innerText = 'عذراً، يرجى فتح الرابط الخاص المرسل إليك.';
+        }
+        return;
+      }
+
+      const { data, error } = await supabaseClient
+        .from('guests')
+        .select('*')
+        .eq('id', guestId)
+        .single();
+
+      if (error || !data) {
+        if (loadingText) {
+          loadingText.innerText = 'تعذّر العثور على بطاقة الدعوة، تأكد من صحة الرابط.';
+        }
+        return;
+      }
+
+      guestData = data;
+      setupUI();
+    }
+
+    function setupUI() {
+      document.getElementById('loadingBox').style.display = 'none';
+      document.getElementById('envelopeScreen').style.display = 'flex';
+      document.getElementById('envGuestName').innerText = guestData.guest_name;
+      document.getElementById('cardGuestName').innerText = guestData.guest_name;
+
+      const select = document.getElementById('seatsSelect');
+      select.innerHTML = '';
+      for (let i = 1; i <= guestData.max_guests; i++) {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.text = i === 1 ? 'شخص واحد (1)' : `${i} أشخاص`;
+        select.appendChild(opt);
+      }
+
+      if (guestData.max_guests === 1) {
+        document.getElementById('seatsBox').style.display = 'none';
+      }
+
+      applySavedStatus();
+    }
+
+    function openEnvelope() {
+      const envelope = document.getElementById('envelope');
+      const envelopeScreen = document.getElementById('envelopeScreen');
+      const card = document.getElementById('invitationCard');
+
+      if (envelope.classList.contains('opening')) return;
+      envelope.classList.add('opening');
+
+      setTimeout(() => {
+        envelopeScreen.style.display = 'none';
+        card.style.display = 'block';
+        renderLocationQR();
+      }, 650);
+    }
+
+    function applySavedStatus() {
+      if (guestData.status === 'confirmed') {
+        renderGuestQRTicket();
+      } else if (guestData.status === 'declined') {
+        document.getElementById('rsvpControls').style.display = 'none';
+        document.getElementById('declinedCard').style.display = 'block';
+      }
+    }
+
+    async function sendRSVP(statusValue) {
+      const countValue = statusValue === 'confirmed'
+        ? parseInt(document.getElementById('seatsSelect').value, 10)
+        : 0;
+
+      const { data, error } = await supabaseClient
+        .from('guests')
+        .update({
+          status: statusValue,
+          confirmed_count: countValue,
+          responded_at: new Date().toISOString()
+        })
+        .eq('id', guestData.id)
+        .select()
+        .single();
+
+      if (error) {
+        alert('تعذّر حفظ الرد حالياً، حاول مرة أخرى.');
+        return;
+      }
+
+      guestData = data;
+      if (statusValue === 'confirmed') {
+        renderGuestQRTicket();
+      } else {
+        document.getElementById('rsvpControls').style.display = 'none';
+        document.getElementById('declinedCard').style.display = 'block';
+      }
+    }
+
+    function renderGuestQRTicket() {
+      document.getElementById('rsvpControls').style.display = 'none';
+      document.getElementById('declinedCard').style.display = 'none';
+      document.getElementById('qrCard').style.display = 'block';
+
+      document.getElementById('qrGuestSummary').innerText =
+        `${guestData.guest_name} — عدد الحضور: ${guestData.confirmed_count}`;
+
+      const qrBox = document.getElementById('qrcode');
+      qrBox.innerHTML = '';
+      new QRCode(qrBox, {
+        text: guestData.id,
+        width: 170,
+        height: 170,
+        colorDark: '#3a0710',
+        colorLight: '#fdf8f5',
+        correctLevel: QRCode.CorrectLevel.H
+      });
+    }
+
+    function editResponse() {
+      document.getElementById('declinedCard').style.display = 'none';
+      document.getElementById('rsvpControls').style.display = 'block';
+    }
+
+    function saveCardImage() {
+      const target = document.getElementById('invitationCard');
+      html2canvas(target, { scale: 2, useCORS: true }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = `بطاقة-دعوة-${guestData.guest_name}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', initInvitation);
+  </script>
+</body>
+</html>

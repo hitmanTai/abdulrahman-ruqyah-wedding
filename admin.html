@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة المدعوين — زفاف عبدالرحمن وروقية</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --burgundy-dark: #3a0710;
+      --burgundy: #580c19;
+      --burgundy-soft: #741425;
+      --nude-bg: #f6ebe4;
+      --nude-card: #fdf8f5;
+      --nude-rose: #e6c2b5;
+      --gold: #cfa365;
+      --gold-dark: #a67c42;
+      --text-dark: #2c1318;
+      --text-muted: #6e5358;
+      --success: #1f6b3b;
+      --danger: #9e2a2b;
+      --pending: #8a5a00;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Tajawal', sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(230, 194, 181, 0.35), transparent 45%),
+        var(--nude-bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(155deg, var(--burgundy-soft), var(--burgundy-dark));
+      color: var(--nude-card);
+      border-radius: 20px;
+      padding: 22px 20px;
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 14px 32px rgba(58, 7, 16, 0.2);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      font-family: 'Amiri', serif;
+      font-size: 1.75rem;
+      color: #fff;
+    }
+
+    .header p {
+      font-size: 0.9rem;
+      color: var(--nude-rose);
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .nav-link {
+      text-decoration: none;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(207, 163, 101, 0.5);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    .nav-link:hover {
+      background: rgba(207, 163, 101, 0.25);
+    }
+
+    /* الإحصائيات */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--nude-card);
+      border: 1px solid rgba(207, 163, 101, 0.45);
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: 0 6px 18px rgba(58, 7, 16, 0.06);
+    }
+
+    .stat-card strong {
+      display: block;
+      font-family: 'Amiri', serif;
+      font-size: 1.8rem;
+      color: var(--burgundy);
+      line-height: 1.15;
+    }
+
+    .stat-card span {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    /* صندوق إضافة ضيف */
+    .panel {
+      background: var(--nude-card);
+      border: 1px solid rgba(207, 163, 101, 0.45);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 10px 24px rgba(58, 7, 16, 0.07);
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-family: 'Amiri', serif;
+      font-size: 1.35rem;
+      color: var(--burgundy);
+      margin-bottom: 14px;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    @media (max-width: 650px) {
+      .add-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      font-weight: 700;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(166, 124, 66, 0.5);
+      background: #fff;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.96rem;
+      color: var(--text-dark);
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--burgundy);
+    }
+
+    .btn {
+      padding: 11px 18px;
+      border: none;
+      border-radius: 11px;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--burgundy-soft), var(--burgundy));
+      color: #fff;
+      box-shadow: 0 6px 14px rgba(88, 12, 25, 0.22);
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+
+    .btn-copy {
+      background: var(--nude-bg);
+      color: var(--burgundy);
+      border: 1px solid rgba(166, 124, 66, 0.45);
+    }
+
+    .btn-wa {
+      background: #1f7a43;
+      color: #fff;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-delete {
+      background: #fdecec;
+      color: var(--danger);
+      border: 1px solid rgba(158, 42, 43, 0.25);
+    }
+
+    /* شريط البحث والفلترة */
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .toolbar input,
+    .toolbar select {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(166, 124, 66, 0.45);
+      background: #fff;
+      font-family: 'Tajawal', sans-serif;
+      font-size: 0.9rem;
+      color: var(--text-dark);
+    }
+
+    .toolbar input {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    /* جدول الضيوف */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 11px 10px;
+      text-align: right;
+      border-bottom: 1px solid rgba(207, 163, 101, 0.25);
+    }
+
+    th {
+      background: rgba(230, 194, 181, 0.28);
+      color: var(--burgundy);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-confirmed {
+      background: #e6f5ec;
+      color: var(--success);
+    }
+
+    .badge-declined {
+      background: #fdecec;
+      color: var(--danger);
+    }
+
+    .badge-pending {
+      background: #fff5e0;
+      color: var(--pending);
+    }
+
+    .checkin-yes {
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    .checkin-no {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .row-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--burgundy-dark);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 25px;
+      border: 1px solid var(--gold);
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1>لوحة إدارة المدعوين</h1>
+        <p>حفل زفاف عبدالرحمن &amp; رُوقية — 15 يناير 2027</p>
+      </div>
+      <div class="nav-links">
+        <a href="./scanner.html" class="nav-link">📷 ماسح الباركود</a>
+        <button type="button" class="nav-link" style="cursor:pointer;" onclick="fetchGuests()">🔄 تحديث</button>
+      </div>
+    </div>
+
+    <!-- بطاقات الإحصائيات -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <strong id="statTotalGuests">0</strong>
+        <span>عدد الدعوات</span>
+      </div>
+      <div class="stat-card">
+        <strong id="statConfirmed">0</strong>
+        <span>مؤكدون</span>
+      </div>
+      <div class="stat-card">
+        <strong id="statSeats">0</strong>
+        <span>إجمالي المقاعد المؤكدة</span>
+      </div>
+      <div class="stat-card">
+        <strong id="statDeclined">0</strong>
+        <span>معتذرون</span>
+      </div>
+      <div class="stat-card">
+        <strong id="statPending">0</strong>
+        <span>بانتظار الرد</span>
+      </div>
+      <div class="stat-card">
+        <strong id="statCheckedIn">0</strong>
+        <span>تم الدخول للقاعة</span>
+      </div>
+    </div>
+
+    <!-- إضافة ضيف جديد -->
+    <div class="panel">
+      <h2 class="panel-title">إضافة مدعو جديد</h2>
+      <form id="addGuestForm" class="add-form" onsubmit="addGuest(event)">
+        <div class="field">
+          <label for="guestNameInput">اسم الضيف الكامل</label>
+          <input
+            type="text"
+            id="guestNameInput"
+            placeholder="مثال: أ. سارة محمد"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for="maxGuestsSelect">الحد الأقصى للحضور</label>
+          <select id="maxGuestsSelect">
+            <option value="1">شخص واحد (1)</option>
+            <option value="2">شخصان (2)</option>
+            <option value="3">3 أشخاص</option>
+            <option value="4">4 أشخاص</option>
+            <option value="5">5 أشخاص</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">+ إضافة وتوليد رابط</button>
+      </form>
+    </div>
+
+    <!-- قائمة المدعوين -->
+    <div class="panel">
+      <h2 class="panel-title">قائمة المدعوين والروابط</h2>
+
+      <div class="toolbar">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="ابحث باسم الضيف..."
+          oninput="renderGuestsTable()"
+        />
+        <select id="filterStatus" onchange="renderGuestsTable()">
+          <option value="all">جميع الحالات</option>
+          <option value="confirmed">مؤكد</option>
+          <option value="declined">معتذر</option>
+          <option value="pending">بانتظار الرد</option>
+          <option value="checked_in">تم الدخول</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الضيف</th>
+              <th>الحد المسموح</th>
+              <th>الحالة</th>
+              <th>المقاعد المؤكدة</th>
+              <th>الدخول</th>
+              <th>الرابط والإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="guestsTableBody">
+            <tr>
+              <td colspan="6" style="text-align:center; padding: 24px; color: var(--text-muted);">
+                جاري تحميل قائمة المدعوين...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">تم النسخ</div>
+
+  <script>
+    // ==========================================
+    // ضع بيانات مشروعك من Supabase هنا
+    // ==========================================
+    const SUPABASE_URL = 'https://yiofgwghpdzzrkeeghds.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_V2OjAe7JWCBkOQS0Iibh_g_ahIcg-Mx';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let allGuests = [];
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.innerText = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function getInviteLink(guestId) {
+      const basePath = window.location.href.replace(/admin\.html.*$/i, '');
+      const cleanBase = basePath.endsWith('/') ? basePath : basePath + '/';
+      return `${cleanBase}index.html?id=${encodeURIComponent(guestId)}`;
+    }
+
+    async function fetchGuests() {
+      const { data, error } = await supabaseClient
+        .from('guests')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        document.getElementById('guestsTableBody').innerHTML =
+          `<tr><td colspan="6" style="text-align:center; color:var(--danger); padding:20px;">تعذّر جلب البيانات، تأكد من إعدادات Supabase وجدول guests.</td></tr>`;
+        return;
+      }
+
+      allGuests = data || [];
+      updateStats();
+      renderGuestsTable();
+    }
+
+    function updateStats() {
+      const total = allGuests.length;
+      const confirmedList = allGuests.filter(g => g.status === 'confirmed');
+      const declinedCount = allGuests.filter(g => g.status === 'declined').length;
+      const pendingCount = allGuests.filter(g => !g.status || g.status === 'pending').length;
+      const totalSeats = confirmedList.reduce((sum, g) => sum + (Number(g.confirmed_count) || 0), 0);
+      const checkedInCount = allGuests.filter(g => Boolean(g.checked_in)).length;
+
+      document.getElementById('statTotalGuests').innerText = total;
+      document.getElementById('statConfirmed').innerText = confirmedList.length;
+      document.getElementById('statSeats').innerText = totalSeats;
+      document.getElementById('statDeclined').innerText = declinedCount;
+      document.getElementById('statPending').innerText = pendingCount;
+      document.getElementById('statCheckedIn').innerText = checkedInCount;
+    }
+
+    function renderGuestsTable() {
+      const query = document.getElementById('searchInput').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('filterStatus').value;
+      const tbody = document.getElementById('guestsTableBody');
+
+      const filtered = allGuests.filter(guest => {
+        const nameMatch = (guest.guest_name || '').toLowerCase().includes(query);
+        if (!nameMatch) return false;
+
+        if (statusFilter === 'all') return true;
+        if (statusFilter === 'checked_in') return Boolean(guest.checked_in);
+        if (statusFilter === 'pending') return !guest.status || guest.status === 'pending';
+        return guest.status === statusFilter;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML =
+          `<tr><td colspan="6" style="text-align:center; padding:22px; color:var(--text-muted);">لا توجد نتائج مطابقة.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(guest => {
+        const status = guest.status || 'pending';
+        let badgeHtml = `<span class="badge badge-pending">بانتظار الرد</span>`;
+        if (status === 'confirmed') {
+          badgeHtml = `<span class="badge badge-confirmed">مؤكد</span>`;
+        } else if (status === 'declined') {
+          badgeHtml = `<span class="badge badge-declined">معتذر</span>`;
+        }
+
+        const checkinHtml = guest.checked_in
+          ? `<span class="checkin-yes">✓ دخل القاعة</span>`
+          : `<span class="checkin-no">لم يدخل</span>`;
+
+        const inviteUrl = getInviteLink(guest.id);
+        const waMessage = encodeURIComponent(
+          `مرحباً ${guest.guest_name}\nيسعدنا تشريفكم في حفل زفاف عبدالرحمن وروقية بتاريخ 15 يناير 2027.\nرابط الدعوة الخاص بكم:\n${inviteUrl}`
+        );
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(guest.guest_name)}</strong></td>
+            <td>${guest.max_guests || 1}</td>
+            <td>${badgeHtml}</td>
+            <td>${status === 'confirmed' ? (guest.confirmed_count || 1) : '-'}</td>
+            <td>${checkinHtml}</td>
+            <td>
+              <div class="row-actions">
+                <button type="button" class="btn btn-sm btn-copy" onclick="copyInviteLink('${inviteUrl}')">📋 نسخ الرابط</button>
+                <a href="https://wa.me/?text=${waMessage}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-wa">واتساب</a>
+                <button type="button" class="btn btn-sm btn-delete" onclick="deleteGuest('${guest.id}', '${escapeJs(guest.guest_name)}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function addGuest(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('guestNameInput');
+      const maxSelect = document.getElementById('maxGuestsSelect');
+
+      const guestName = nameInput.value.trim();
+      const maxGuests = parseInt(maxSelect.value, 10) || 1;
+
+      if (!guestName) return;
+
+      const { data, error } = await supabaseClient
+        .from('guests')
+        .insert([{
+          guest_name: guestName,
+          max_guests: maxGuests,
+          status: 'pending',
+          confirmed_count: 0,
+          checked_in: false
+        }])
+        .select()
+        .single();
+
+      if (error) {
+        alert('تعذّر إضافة الضيف، تأكد من صلاحيات الجدول في Supabase.');
+        return;
+      }
+
+      nameInput.value = '';
+      allGuests.unshift(data);
+      updateStats();
+      renderGuestsTable();
+      showToast('تمت إضافة الضيف وتوليد الرابط بنجاح');
+    }
+
+    async function deleteGuest(guestId, guestName) {
+      const ok = confirm(`هل أنت متأكد من حذف الضيف "${guestName}"؟`);
+      if (!ok) return;
+
+      const { error } = await supabaseClient
+        .from('guests')
+        .delete()
+        .eq('id', guestId);
+
+      if (error) {
+        alert('تعذّر حذف الضيف.');
+        return;
+      }
+
+      allGuests = allGuests.filter(g => g.id !== guestId);
+      updateStats();
+      renderGuestsTable();
+      showToast('تم حذف الضيف');
+    }
+
+    function copyInviteLink(url) {
+      navigator.clipboard.writeText(url).then(() => {
+        showToast('تم نسخ رابط الدعوة');
+      }).catch(() => {
+        prompt('انسخ الرابط التالي:', url);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeJs(str) {
+      return String(str || '').replace(/'/g, "\\'");
+    }
+
+    window.addEventListener('DOMContentLoaded', fetchGuests);
+  </script>
+</body>
+</html>
