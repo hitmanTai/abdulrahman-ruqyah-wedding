@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة إدارة المدعوات - حفل الزفاف</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    :root {
+      --burgundy-dark: #4a1222;
+      --burgundy-main: #6e1c33;
+      --burgundy-soft: #8e2b47;
+      --nude-bg: #faf3ee;
+      --nude-card: #fffaf7;
+      --nude-accent: #e8cfc2;
+      --gold-accent: #c59b6d;
+      --text-dark: #2c131b;
+      --text-muted: #6d4c55;
+      --ok-bg: #e7f6ec;
+      --ok-text: #1b6b38;
+      --warn-bg: #fff5e5;
+      --warn-text: #8c5300;
+      --err-bg: #fdebec;
+      --err-text: #9b1c2c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: var(--nude-bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding: 24px 16px 60px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .header {
+      background: linear-gradient(135deg, var(--burgundy-main), var(--burgundy-dark));
+      color: #fff;
+      border-radius: 22px;
+      padding: 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header h1 {
+      font-family: 'Amiri', serif;
+      font-size: 1.9rem;
+    }
+
+    .header-sub {
+      color: var(--nude-accent);
+      font-size: 0.9rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      background: var(--nude-card);
+      border: 1px solid rgba(197, 155, 109, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: var(--burgundy-dark);
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .panel {
+      background: var(--nude-card);
+      border: 1px solid rgba(197, 155, 109, 0.35);
+      border-radius: 20px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--burgundy-dark);
+      margin-bottom: 14px;
+    }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    @media (max-width: 720px) {
+      .add-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--burgundy-dark);
+      margin-bottom: 5px;
+    }
+
+    .input, .select {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(197, 155, 109, 0.55);
+      background: #fff;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      color: var(--text-dark);
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--burgundy-main), var(--burgundy-dark));
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: 9px;
+    }
+
+    .btn-outline {
+      background: #fff;
+      color: var(--burgundy-main);
+      border: 1px solid var(--burgundy-main);
+    }
+
+    .btn-danger {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border: 1px solid rgba(155, 28, 44, 0.25);
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .toolbar-left {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .toolbar-left .input {
+      max-width: 260px;
+    }
+
+    .toolbar-left .select {
+      max-width: 180px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      background: #fff;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+
+    th, td {
+      padding: 12px 10px;
+      text-align: right;
+      border-bottom: 1px solid rgba(197, 155, 109, 0.2);
+      white-space: nowrap;
+    }
+
+    th {
+      background: rgba(232, 207, 194, 0.45);
+      color: var(--burgundy-dark);
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-confirmed {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+    }
+
+    .badge-pending {
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+
+    .badge-declined {
+      background: var(--err-bg);
+      color: var(--err-text);
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .toast {
+      margin-top: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--burgundy-main);
+      min-height: 22px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div>
+        <h1>لوحة إدارة المدعوات • قسم النساء</h1>
+        <p class="header-sub">فندق فوكو بوابة جدة – البوابة الغربية – قاعة ميان (P4) • الجمعة 15 يناير 2027 م</p>
+      </div>
+      <button id="refreshBtn" class="btn btn-outline" style="background: #fff; border-color: #fff;" type="button">
+        <span>↻</span>
+        <span>تحديث القائمة</span>
+      </button>
+    </header>
+
+    <!-- الإحصائيات -->
+    <section class="stats-grid">
+      <div class="stat-card">
+        <span id="statTotalGuests" class="stat-value">0</span>
+        <span class="stat-label">إجمالي المدعوات</span>
+      </div>
+      <div class="stat-card">
+        <span id="statConfirmed" class="stat-value">0</span>
+        <span class="stat-label">المؤكدات</span>
+      </div>
+      <div class="stat-card">
+        <span id="statDeclined" class="stat-value">0</span>
+        <span class="stat-label">المعتذرات</span>
+      </div>
+      <div class="stat-card">
+        <span id="statPending" class="stat-value">0</span>
+        <span class="stat-label">بانتظار الرد</span>
+      </div>
+      <div class="stat-card">
+        <span id="statAttendees" class="stat-value">0</span>
+        <span class="stat-label">إجمالي الحضور المؤكد</span>
+      </div>
+      <div class="stat-card">
+        <span id="statCheckedIn" class="stat-value">0</span>
+        <span class="stat-label">تم دخولهن</span>
+      </div>
+    </section>
+
+    <!-- إضافة ضيفة جديدة -->
+    <section class="panel">
+      <h2 class="panel-title">إضافة ضيفة جديدة وتوليد رابط الدعوة</h2>
+      <form id="addGuestForm" class="add-form">
+        <div>
+          <label for="guestNameInput" class="field-label">اسم الضيفة</label>
+          <input id="guestNameInput" class="input" type="text" placeholder="مثال: أ. نورة العتيبي" required />
+        </div>
+        <div>
+          <label for="maxGuestsInput" class="field-label">الحد الأقصى للضيوف</label>
+          <input id="maxGuestsInput" class="input" type="number" min="1" max="20" value="2" required />
+        </div>
+        <div>
+          <button type="submit" class="btn btn-primary">
+            <span>+</span>
+            <span>إضافة وتوليد رابط</span>
+          </button>
+        </div>
+      </form>
+      <div id="adminToast" class="toast"></div>
+    </section>
+
+    <!-- جدول المدعوات -->
+    <section class="panel">
+      <div class="toolbar">
+        <div class="toolbar-left">
+          <input id="searchInput" class="input" type="search" placeholder="ابحث باسم الضيفة..." />
+          <select id="statusFilter" class="select">
+            <option value="all">كل الحالات</option>
+            <option value="confirmed">مؤكدة</option>
+            <option value="pending">بانتظار الرد</option>
+            <option value="declined">معتذرة</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>اسم الضيفة</th>
+              <th>الحد الأقصى</th>
+              <th>الحالة</th>
+              <th>عدد المؤكدين</th>
+              <th>الدخول (QR)</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="guestsTableBody">
+            <tr>
+              <td colspan="6" style="text-align: center; color: var(--text-muted);">جاري تحميل البيانات...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const ADMIN_CONFIG = {
+      SUPABASE_URL: "https://yiofgwghpdzzrkeeghds.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_V2OjAe7JWCBkOQS0Iibh_g_ahIcg-Mx",
+      INVITATION_BASE_URL: "https://abdulrahman-ruqyah-wedding.vercel.app/"
+    };
+
+    const hasConfig =
+      ADMIN_CONFIG.SUPABASE_URL.startsWith("http") &&
+      Boolean(ADMIN_CONFIG.SUPABASE_ANON_KEY);
+
+    const supabaseClient = hasConfig
+      ? window.supabase.createClient(ADMIN_CONFIG.SUPABASE_URL, ADMIN_CONFIG.SUPABASE_ANON_KEY)
+      : null;
+
+    let guestsList = [];
+
+    const toastEl = document.getElementById("adminToast");
+    const tableBody = document.getElementById("guestsTableBody");
+    const addGuestForm = document.getElementById("addGuestForm");
+    const guestNameInput = document.getElementById("guestNameInput");
+    const maxGuestsInput = document.getElementById("maxGuestsInput");
+    const searchInput = document.getElementById("searchInput");
+    const statusFilter = document.getElementById("statusFilter");
+    const refreshBtn = document.getElementById("refreshBtn");
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+    }
+
+    function getInvitationUrl(guestId) {
+      const base = ADMIN_CONFIG.INVITATION_BASE_URL.endsWith("/")
+        ? ADMIN_CONFIG.INVITATION_BASE_URL
+        : ADMIN_CONFIG.INVITATION_BASE_URL + "/";
+      return `${base}?guest=${encodeURIComponent(guestId)}`;
+    }
+
+    function updateStats(rows) {
+      document.getElementById("statTotalGuests").textContent = rows.length;
+      const confirmedRows = rows.filter(r => r.status === "confirmed");
+      const declinedRows = rows.filter(r => r.status === "declined");
+      const pendingRows = rows.filter(r => r.status === "pending");
+      const attendeesSum = confirmedRows.reduce((acc, r) => acc + (Number(r.confirmed_count) || 0), 0);
+      const checkedInSum = rows.filter(r => Boolean(r.checked_in)).length;
+
+      document.getElementById("statConfirmed").textContent = confirmedRows.length;
+      document.getElementById("statDeclined").textContent = declinedRows.length;
+      document.getElementById("statPending").textContent = pendingRows.length;
+      document.getElementById("statAttendees").textContent = attendeesSum;
+      document.getElementById("statCheckedIn").textContent = checkedInSum;
+    }
+
+    function renderStatusBadge(status) {
+      if (status === "confirmed") return '<span class="badge badge-confirmed">مؤكدة</span>';
+      if (status === "declined") return '<span class="badge badge-declined">معتذرة</span>';
+      return '<span class="badge badge-pending">بانتظار الرد</span>';
+    }
+
+    function renderTable() {
+      const q = searchInput.value.trim().toLowerCase();
+      const st = statusFilter.value;
+
+      const filtered = guestsList.filter(g => {
+        const matchesName = !q || (g.guest_name || "").toLowerCase().includes(q);
+        const matchesStatus = st === "all" || g.status === st;
+        return matchesName && matchesStatus;
+      });
+
+      if (!filtered.length) {
+        tableBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-muted);">لا توجد نتائج مطابقة.</td></tr>';
+        return;
+      }
+
+      tableBody.innerHTML = filtered.map(g => {
+        const inviteLink = getInvitationUrl(g.id);
+        return `
+          <tr>
+            <td><strong>${escapeHtml(g.guest_name || "")}</strong></td>
+            <td>${Number(g.max_guests) || 1}</td>
+            <td>${renderStatusBadge(g.status || "pending")}</td>
+            <td>${Number(g.confirmed_count) || 0}</td>
+            <td>${g.checked_in ? "✅ تم الدخول" : "—"}</td>
+            <td>
+              <div class="actions-cell">
+                <button class="btn btn-sm btn-outline" onclick="copyInviteLink('${g.id}')">نسخ الرابط</button>
+                <a class="btn btn-sm btn-outline" href="${inviteLink}" target="_blank" rel="noopener noreferrer">فتح</a>
+                <button class="btn btn-sm btn-outline" onclick="toggleCheckIn('${g.id}', ${Boolean(g.checked_in)})">
+                  ${g.checked_in ? "إلغاء الدخول" : "تسجيل دخول"}
+                </button>
+                <button class="btn btn-sm btn-danger" onclick="deleteGuest('${g.id}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function loadGuests() {
+      if (!supabaseClient) {
+        showToast("تعذر تهيئة عميل Supabase.");
+        return;
+      }
+
+      try {
+        const { data, error } = await supabaseClient
+          .from("guests")
+          .select("id, guest_name, max_guests, status, confirmed_count, checked_in, checked_in_at, responded_at, created_at")
+          .order("created_at", { ascending: false });
+
+        if (error) throw error;
+        guestsList = data || [];
+        updateStats(guestsList);
+        renderTable();
+      } catch (err) {
+        console.error(err);
+        showToast("تعذر تحميل قائمة الضيوف من Supabase.");
+      }
+    }
+
+    addGuestForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const guestName = guestNameInput.value.trim();
+      const maxGuests = Math.max(1, parseInt(maxGuestsInput.value, 10) || 1);
+
+      if (!guestName || !supabaseClient) return;
+
+      try {
+        const { data, error } = await supabaseClient
+          .from("guests")
+          .insert([{
+            guest_name: guestName,
+            max_guests: maxGuests,
+            status: "pending",
+            confirmed_count: 0
+          }])
+          .select()
+          .single();
+
+        if (error) throw error;
+
+        guestNameInput.value = "";
+        maxGuestsInput.value = "2";
+        const link = getInvitationUrl(data.id);
+        await navigator.clipboard?.writeText(link).catch(() => {});
+        showToast(`تمت إضافة "${data.guest_name}" ونسخ رابط الدعوة: ${link}`);
+        await loadGuests();
+      } catch (err) {
+        console.error(err);
+        showToast("حدث خطأ أثناء إضافة الضيفة.");
+      }
+    });
+
+    window.copyInviteLink = async function(id) {
+      const link = getInvitationUrl(id);
+      try {
+        await navigator.clipboard.writeText(link);
+        showToast(`تم نسخ الرابط: ${link}`);
+      } catch {
+        showToast(link);
+      }
+    };
+
+    window.toggleCheckIn = async function(id, currentCheckedIn) {
+      if (!supabaseClient) return;
+      const nextState = !currentCheckedIn;
+      try {
+        const { error } = await supabaseClient
+          .from("guests")
+          .update({
+            checked_in: nextState,
+            checked_in_at: nextState ? new Date().toISOString() : null
+          })
+          .eq("id", id);
+
+        if (error) throw error;
+        showToast(nextState ? "تم تسجيل دخول الضيفة." : "تم إلغاء تسجيل الدخول.");
+        await loadGuests();
+      } catch (err) {
+        console.error(err);
+        showToast("تعذر تحديث حالة الدخول.");
+      }
+    };
+
+    window.deleteGuest = async function(id) {
+      if (!supabaseClient) return;
+      if (!confirm("هل أنت متأكد من حذف سجل هذه الضيفة؟")) return;
+
+      try {
+        const { error } = await supabaseClient
+          .from("guests")
+          .delete()
+          .eq("id", id);
+
+        if (error) throw error;
+        showToast("تم حذف السجل بنجاح.");
+        await loadGuests();
+      } catch (err) {
+        console.error(err);
+        showToast("تعذر حذف السجل.");
+      }
+    };
+
+    searchInput.addEventListener("input", renderTable);
+    statusFilter.addEventListener("change", renderTable);
+    refreshBtn.addEventListener("click", loadGuests);
+
+    loadGuests();
+  </script>
+</body>
+</html>
