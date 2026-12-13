@@ -1,0 +1,997 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>دعوة زفاف - قسم النساء</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --burgundy-dark: #3b0b19;
+      --burgundy-velvet: #581226;
+      --burgundy-main: #6e1c33;
+      --burgundy-rose: #7c1f38;
+      --nude-bg: #faf3ee;
+      --nude-card: #fffaf7;
+      --nude-rose: #edd0c3;
+      --nude-accent: #e8cfc2;
+      --gold-accent: #d4a87a;
+      --gold-soft: #e2be96;
+      --text-dark: #2c131b;
+      --text-muted: #6d4c55;
+      --shadow-soft: 0 16px 40px rgba(59, 11, 25, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Cairo', sans-serif;
+      background:
+        radial-gradient(circle at top right, rgba(237, 208, 195, 0.55), transparent 45%),
+        radial-gradient(circle at bottom left, rgba(88, 18, 38, 0.12), transparent 50%),
+        var(--nude-bg);
+      color: var(--text-dark);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(12px);
+      background: rgba(250, 243, 238, 0.92);
+      border-bottom: 1px solid rgba(212, 168, 122, 0.35);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-tag {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--burgundy-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .audio-btn {
+      background: var(--nude-card);
+      color: var(--burgundy-main);
+      border: 1px solid var(--gold-accent);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .audio-btn:hover { background: var(--burgundy-main); color: #fff; }
+
+    .invitation-wrapper {
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .frame-card {
+      position: relative;
+      background: var(--nude-card);
+      border: 1px solid rgba(212, 168, 122, 0.45);
+      border-radius: 26px;
+      padding: 34px 24px;
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      text-align: center;
+    }
+
+    /* إطار ذهبي رفيع داخلي بزوايا منحنية مستوحاة من التصميم */
+    .frame-card .inner-gold-border {
+      position: absolute;
+      inset: 10px;
+      border: 1px solid rgba(212, 168, 122, 0.55);
+      border-radius: 20px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* زخارف ورود وأغصان ناعمة في الزوايا */
+    .floral-corner {
+      position: absolute;
+      width: 128px;
+      height: 128px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.92;
+    }
+
+    .floral-top-left {
+      top: -6px;
+      left: -6px;
+    }
+
+    .floral-bottom-right {
+      bottom: -6px;
+      right: -6px;
+      transform: rotate(180deg);
+    }
+
+    .frame-card > *:not(.inner-gold-border):not(.floral-corner) {
+      position: relative;
+      z-index: 3;
+    }
+
+    .frame-title {
+      font-family: 'Amiri', serif;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--burgundy-dark);
+      margin-bottom: 12px;
+      line-height: 1.35;
+    }
+
+    .divider {
+      width: 84px;
+      height: 2px;
+      margin: 14px auto;
+      background: linear-gradient(90deg, transparent, var(--gold-accent), transparent);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--burgundy-rose), var(--burgundy-dark));
+      color: #fff;
+      border: 1px solid rgba(212, 168, 122, 0.45);
+      border-radius: 14px;
+      padding: 12px 24px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-primary:hover:not(:disabled) { transform: translateY(-1px); opacity: 0.96; }
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--burgundy-main);
+      border: 1.5px solid var(--gold-accent);
+      border-radius: 14px;
+      padding: 11px 20px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+
+    .btn-secondary:hover:not(:disabled) { background: rgba(110, 28, 51, 0.06); }
+    .btn-secondary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    /* بطاقة الظرف العنابية المخملية بنفس روح الصورة المرفقة */
+    .envelope-box {
+      background:
+        radial-gradient(circle at top left, rgba(237, 208, 195, 0.16), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(212, 168, 122, 0.18), transparent 55%),
+        linear-gradient(160deg, var(--burgundy-velvet), var(--burgundy-dark));
+      color: #fff;
+      border-radius: 20px;
+      padding: 42px 22px;
+      border: 1px solid rgba(212, 168, 122, 0.65);
+    }
+
+    .envelope-box .frame-title { color: #fff; font-size: 2.15rem; }
+    .envelope-sub { color: var(--nude-rose); font-size: 1rem; margin-bottom: 22px; }
+    .envelope-box .btn-primary {
+      background: var(--nude-card);
+      color: var(--burgundy-dark);
+      border-color: var(--gold-accent);
+    }
+
+    .content-after-open { display: none; flex-direction: column; gap: 24px; }
+    .content-after-open.open { display: flex; animation: fadeSlideUp 0.55s ease forwards; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .basmala { font-family: 'Amiri', serif; font-size: 1.5rem; color: var(--burgundy-main); margin-bottom: 10px; }
+    .couple-names { font-family: 'Amiri', serif; font-size: 2.2rem; font-weight: 700; color: var(--burgundy-dark); margin: 10px 0 14px; }
+
+    .guest-meta-box {
+      background: rgba(237, 208, 195, 0.35);
+      border: 1px dashed var(--gold-accent);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-top: 14px;
+      font-size: 0.92rem;
+    }
+
+    .guest-name-highlight { font-weight: 700; font-size: 1.08rem; color: var(--burgundy-dark); }
+    .date-text { font-size: 1.15rem; font-weight: 700; color: var(--burgundy-main); margin-bottom: 18px; }
+    .countdown-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+    .count-box { background: #fff; border: 1px solid rgba(212, 168, 122, 0.55); border-radius: 14px; padding: 12px 6px; }
+    .count-num { font-size: 1.4rem; font-weight: 700; color: var(--burgundy-dark); display: block; line-height: 1.2; }
+    .count-label { font-size: 0.78rem; color: var(--text-muted); }
+
+    .timeline { position: relative; margin: 16px auto 6px; padding-right: 26px; text-align: right; max-width: 360px; }
+    .timeline::before {
+      content: "";
+      position: absolute;
+      top: 8px; bottom: 8px; right: 7px; width: 2px;
+      background: linear-gradient(to bottom, var(--burgundy-main), var(--gold-accent));
+    }
+    .timeline-item { position: relative; padding-bottom: 18px; }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-item::before {
+      content: ""; position: absolute; right: -24px; top: 6px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: var(--burgundy-main); border: 2px solid var(--nude-card);
+      box-shadow: 0 0 0 2px var(--gold-accent);
+    }
+    .timeline-title { font-weight: 700; color: var(--burgundy-dark); font-size: 1rem; }
+    .timeline-time { font-size: 0.9rem; color: var(--text-muted); }
+
+    .venue-details { font-size: 1rem; color: var(--text-dark); margin-bottom: 16px; }
+    .venue-details strong { color: var(--burgundy-dark); display: block; font-size: 1.15rem; }
+
+    .qr-holder {
+      display: inline-flex; flex-direction: column; align-items: center; gap: 8px;
+      background: #fff; padding: 14px; border-radius: 18px;
+      border: 1px solid rgba(212, 168, 122, 0.5); margin-bottom: 16px;
+    }
+
+    .instructions-list { list-style: none; display: flex; flex-direction: column; gap: 12px; text-align: right; margin-top: 12px; }
+    .instruction-item {
+      background: #fff; border: 1px solid rgba(212, 168, 122, 0.45);
+      border-radius: 16px; padding: 14px 16px; display: flex; align-items: center;
+      gap: 12px; font-size: 0.95rem; font-weight: 600; color: var(--burgundy-dark);
+    }
+
+    .rsvp-form { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; text-align: right; }
+    .rsvp-form.hidden { display: none; }
+
+    .form-label { font-size: 0.9rem; font-weight: 700; color: var(--burgundy-dark); margin-bottom: 4px; display: block; }
+    select.form-select {
+      width: 100%; padding: 11px 14px; border-radius: 12px;
+      border: 1px solid rgba(212, 168, 122, 0.65); background: #fff;
+      font-family: 'Cairo', sans-serif; font-size: 0.95rem; color: var(--text-dark);
+    }
+    .rsvp-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+    .status-msg { margin-top: 10px; font-size: 0.88rem; font-weight: 600; color: var(--burgundy-main); min-height: 22px; }
+
+    .thank-you-banner {
+      display: none;
+      margin-top: 16px;
+      padding: 20px 16px;
+      border-radius: 18px;
+      background: rgba(237, 208, 195, 0.42);
+      border: 1px solid rgba(212, 168, 122, 0.6);
+      color: var(--burgundy-dark);
+    }
+
+    .thank-you-banner.visible { display: block; }
+
+    .thank-you-heading {
+      font-family: 'Amiri', serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .thank-you-sub {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .ticket-card {
+      display: none;
+      margin-top: 18px;
+      background: linear-gradient(160deg, #fffaf7, #f5e5dc);
+      border: 1.5px solid var(--gold-accent);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+
+    .ticket-card.visible { display: block; }
+    .ticket-title { font-family: 'Amiri', serif; font-size: 1.5rem; font-weight: 700; color: var(--burgundy-dark); margin-bottom: 6px; }
+    .ticket-info { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px; }
+
+    .ticket-qr-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid rgba(212, 168, 122, 0.65);
+      margin: 0 auto 18px;
+      line-height: 0;
+    }
+
+    .ticket-qr-box img,
+    .ticket-qr-box canvas {
+      display: block !important;
+      width: 156px !important;
+      height: 156px !important;
+      max-width: 156px !important;
+      max-height: 156px !important;
+      margin: 0 auto !important;
+    }
+
+    .locked-view { display: none; }
+    .locked-view.active { display: block; }
+    .invite-editable.hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- قالب زخرفة الورد الجوري (نود وعنابي وأوراق ذهبية) -->
+  <svg id="floralCornerTemplate" style="display:none;" viewBox="0 0 160 160" width="160" height="160" xmlns="http://www.w3.org/2000/svg">
+    <path d="M18 135 C22 95, 25 65, 22 25 C60 22, 95 20, 142 18" fill="none" stroke="#d4a87a" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- غصن أوراق صغيرة -->
+    <path d="M58 22 C74 10, 92 10, 106 19 C90 25, 72 25, 58 22 Z" fill="#e2be96" opacity="0.85"/>
+    <path d="M88 20 C105 9, 122 10, 136 18 C118 24, 102 24, 88 20 Z" fill="#edd0c3" opacity="0.9"/>
+    <path d="M21 68 C9 82, 9 100, 19 114 C24 98, 24 82, 21 68 Z" fill="#e2be96" opacity="0.85"/>
+    <!-- وردة جوري نود -->
+    <g transform="translate(36, 36)">
+      <circle cx="0" cy="0" r="24" fill="#edd0c3"/>
+      <path d="M-16 -6 C-12 -18, 10 -20, 16 -7 C20 5, 11 18, -2 18 C-14 18, -20 7, -16 -6 Z" fill="#e5bfb0"/>
+      <path d="M-10 -4 C-8 -13, 7 -14, 11 -5 C14 4, 7 12, -1 12 C-9 12, -13 5, -10 -4 Z" fill="#d8a797"/>
+      <path d="M-5 -2 C-4 -8, 4 -8, 6 -2 C8 3, 4 7, -1 7 C-5 7, -7 3, -5 -2 Z" fill="#c78f7f"/>
+    </g>
+    <!-- وردة جوري عنابية -->
+    <g transform="translate(24, 72)">
+      <circle cx="0" cy="0" r="19" fill="#6e1c33"/>
+      <path d="M-12 -5 C-9 -14, 7 -15, 12 -5 C15 4, 8 14, -2 14 C-11 14, -15 5, -12 -5 Z" fill="#581226"/>
+      <path d="M-7 -3 C-5 -9, 5 -10, 8 -3 C10 3, 5 9, -1 9 C-6 9, -9 3, -7 -3 Z" fill="#3b0b19"/>
+    </g>
+    <!-- زهرات صغيرة -->
+    <circle cx="76" cy="34" r="3" fill="#fffaf7" stroke="#d4a87a" stroke-width="1"/>
+    <circle cx="84" cy="30" r="2.5" fill="#edd0c3"/>
+    <circle cx="79" cy="26" r="2.5" fill="#edd0c3"/>
+    <circle cx="46" cy="102" r="3" fill="#fffaf7" stroke="#d4a87a" stroke-width="1"/>
+    <circle cx="53" cy="96" r="2.5" fill="#edd0c3"/>
+  </svg>
+
+  <audio id="bgAudio" src="./bgAudio.mp3" autoplay loop preload="auto"></audio>
+
+  <header class="top-bar">
+    <div class="brand-tag">
+      <span>✦</span>
+      <span>دعوة زفاف • قسم النساء</span>
+    </div>
+    <button id="audioToggleBtn" class="audio-btn" type="button">♪ الصوت متوقف</button>
+  </header>
+
+  <main class="invitation-wrapper">
+
+    <section id="lockedView" class="frame-card locked-view">
+      <div class="inner-gold-border"></div>
+      <h2 class="frame-title">تم إرسال ردكم</h2>
+      <p id="lockedGuestName" style="font-weight: 700; color: var(--burgundy-main); margin-bottom: 6px;"></p>
+      <p id="lockedMessage" class="thank-you-sub">
+        شكراً لمشاركتنا، وتم تسجيل ردكم ولا يمكن إرساله أو تعديله مرة أخرى.
+      </p>
+
+      <div id="lockedTicketCard" class="ticket-card">
+        <div class="ticket-title">بطاقة دخول الحفل</div>
+        <div id="lockedTicketDetails" class="ticket-info"></div>
+        <div class="ticket-qr-box">
+          <div id="lockedEntryQrCode"></div>
+        </div>
+        <div>
+          <button id="saveLockedTicketBtn" class="btn-primary" type="button">
+            <span>💾</span>
+            <span>حفظ البطاقة كصورة</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div id="inviteEditable" class="invite-editable">
+      <section class="frame-card" id="frame-1">
+        <div class="inner-gold-border"></div>
+        <div class="envelope-box">
+          <h1 class="frame-title">دعوة زفاف</h1>
+          <p class="envelope-sub">أهلاً بضيفتنا الكريمة — قسم النساء</p>
+          <button id="openInvitationBtn" class="btn-primary" type="button">
+            <span>✉</span>
+            <span>فتح الدعوة</span>
+          </button>
+        </div>
+      </section>
+
+      <div id="invitationContent" class="content-after-open">
+
+        <section class="frame-card" id="frame-2">
+          <div class="inner-gold-border"></div>
+          <p class="basmala">بسم الله الرحمن الرحيم</p>
+          <p style="color: var(--text-muted); font-size: 0.95rem;">
+            بكل مشاعر الفرح والسرور نتشرف بدعوتكم لحضور حفل زفاف
+          </p>
+          <div class="couple-names">عبدالرحمن &amp; رقية</div>
+          <div class="divider"></div>
+          <div class="guest-meta-box">
+            <div style="font-size: 0.82rem; color: var(--text-muted);">دعوة كريمة لـ</div>
+            <div id="guestNameDisplay" class="guest-name-highlight">ضيفتنا الكريمة</div>
+            <div id="guestSeatsDisplay" style="font-size: 0.86rem; color: var(--burgundy-main); margin-top: 4px;">
+              قسم النساء • حتى 2 مقاعد
+            </div>
+          </div>
+        </section>
+
+        <section class="frame-card" id="frame-3">
+          <div class="inner-gold-border"></div>
+          <h2 class="frame-title">الموعد</h2>
+          <p class="date-text">الجمعة، 15 يناير 2027 م</p>
+
+          <div class="countdown-grid" aria-label="العد التنازلي">
+            <div class="count-box"><span id="cdDays" class="count-num">00</span><span class="count-label">أيام</span></div>
+            <div class="count-box"><span id="cdHours" class="count-num">00</span><span class="count-label">ساعات</span></div>
+            <div class="count-box"><span id="cdMinutes" class="count-num">00</span><span class="count-label">دقائق</span></div>
+            <div class="count-box"><span id="cdSeconds" class="count-num">00</span><span class="count-label">ثوانٍ</span></div>
+          </div>
+
+          <button id="addToCalendarBtn" class="btn-secondary" type="button">
+            <span>📅</span>
+            <span>إضافة الموعد إلى التقويم</span>
+          </button>
+        </section>
+
+        <section class="frame-card" id="frame-4">
+          <div class="inner-gold-border"></div>
+          <h2 class="frame-title">برنامج الحفل</h2>
+          <div class="divider"></div>
+
+          <div class="timeline">
+            <div class="timeline-item">
+              <div class="timeline-title">استقبال الضيوف</div>
+              <div class="timeline-time">بعد صلاة العشاء</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-title">الزفة</div>
+              <div class="timeline-time">الساعة 11:00 مساءً</div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-title">العشاء</div>
+              <div class="timeline-time">الساعة 12:00 منتصف الليل</div>
+            </div>
+          </div>
+        </section>
+
+        <section class="frame-card" id="frame-5">
+          <div class="inner-gold-border"></div>
+          <h2 class="frame-title">موقع الحفل</h2>
+          <div class="venue-details">
+            <strong>فندق فوكو بوابة جدة</strong>
+            <span>البوابة الغربية - قاعة ميان (P4)</span>
+          </div>
+
+          <div class="qr-holder">
+            <div id="venueQrCode"></div>
+            <span style="font-size: 0.78rem; color: var(--text-muted);">امسح الرمز للوصول إلى الموقع</span>
+          </div>
+
+          <div>
+            <a id="googleMapsLink" class="btn-primary" target="_blank" rel="noopener noreferrer"
+               href="https://maps.app.goo.gl/3jekofRDkV3uAHBo9?g_st=ac">
+              <span>📍</span>
+              <span>فتح الموقع في خرائط جوجل</span>
+            </a>
+          </div>
+        </section>
+
+        <section class="frame-card" id="frame-6">
+          <div class="inner-gold-border"></div>
+          <h2 class="frame-title">تعليمات الحفل</h2>
+          <div class="divider"></div>
+
+          <ul class="instructions-list">
+            <li class="instruction-item"><span>🌸</span><span>جنة الأطفال منازلهم</span></li>
+            <li class="instruction-item"><span>📵</span><span>ممنوع التصوير</span></li>
+            <li class="instruction-item"><span>🎟️</span><span>الدخول بباركود الدعوة</span></li>
+          </ul>
+        </section>
+
+        <section class="frame-card" id="frame-7">
+          <div class="inner-gold-border"></div>
+          <h2 class="frame-title">تأكيد الحضور</h2>
+          <p id="rsvpIntroText" style="font-size: 0.92rem; color: var(--text-muted);">
+            يسعدنا تأكيد حضوركم لإصدار بطاقة الدخول الخاصة بكم
+          </p>
+
+          <div id="rsvpForm" class="rsvp-form">
+            <div>
+              <label for="guestsCountSelect" class="form-label">عدد الحضور</label>
+              <select id="guestsCountSelect" class="form-select"></select>
+            </div>
+
+            <div class="rsvp-actions">
+              <button id="confirmBtn" class="btn-primary" type="button">تأكيد الحضور</button>
+              <button id="declineBtn" class="btn-secondary" type="button">الاعتذار</button>
+            </div>
+          </div>
+
+          <div id="rsvpStatusMsg" class="status-msg"></div>
+
+          <div id="thankYouBanner" class="thank-you-banner">
+            <div class="thank-you-heading">تم إرسال ردكم</div>
+            <div id="thankYouSubText" class="thank-you-sub"></div>
+          </div>
+
+          <div id="ticketCard" class="ticket-card">
+            <div class="ticket-title">بطاقة دخول الحفل</div>
+            <div id="ticketGuestName" style="font-weight: 700; color: var(--burgundy-dark); font-size: 1.05rem;"></div>
+            <div id="ticketDetails" class="ticket-info"></div>
+            <div class="ticket-qr-box">
+              <div id="entryQrCode"></div>
+            </div>
+            <div>
+              <button id="saveTicketBtn" class="btn-primary" type="button">
+                <span>💾</span>
+                <span>حفظ البطاقة كصورة</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // توزيع زخارف الورود والإطار الذهبي على بطاقات الدعوة تلقائياً
+    (function injectFloralAccents() {
+      const tpl = document.getElementById("floralCornerTemplate");
+      if (!tpl) return;
+      document.querySelectorAll(".frame-card").forEach((card) => {
+        if (!card.querySelector(".floral-top-left")) {
+          const topLeft = tpl.cloneNode(true);
+          topLeft.removeAttribute("id");
+          topLeft.style.display = "block";
+          topLeft.className = "floral-corner floral-top-left";
+          card.appendChild(topLeft);
+        }
+        if (!card.querySelector(".floral-bottom-right")) {
+          const bottomRight = tpl.cloneNode(true);
+          bottomRight.removeAttribute("id");
+          bottomRight.style.display = "block";
+          bottomRight.className = "floral-corner floral-bottom-right";
+          card.appendChild(bottomRight);
+        }
+      });
+    })();
+
+    const CONFIG = {
+      SUPABASE_URL: "https://yiofgwghpdzzrkeeghds.supabase.co",
+      SUPABASE_ANON_KEY: "sb_publishable_V2OjAe7JWCBkOQS0Iibh_g_ahIcg-Mx",
+      TEST_INVITE_URL: "https://abdulrahman-ruqyah-wedding.vercel.app/?guest=d669cddd-6f13-44bb-b227-18440fde454b",
+      EVENT_DATE_ISO: "2027-01-15T22:00:00+03:00",
+      VENUE_TEXT: "فندق فوكو بوابة جدة - البوابة الغربية - قاعة ميان (P4)",
+      MAPS_URL: "https://maps.app.goo.gl/3jekofRDkV3uAHBo9?g_st=ac"
+    };
+
+    const hasSupabaseConfig = CONFIG.SUPABASE_URL.startsWith("http") && Boolean(CONFIG.SUPABASE_ANON_KEY);
+    const supabaseClient = hasSupabaseConfig && window.supabase
+      ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY)
+      : null;
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const guestId = urlParams.get("guest") || urlParams.get("id") || null;
+    const localLockKey = guestId ? `wedding_rsvp_locked_${guestId}` : null;
+
+    let currentGuest = {
+      id: guestId || "demo-women-01",
+      guest_name: urlParams.get("name") || "ضيفتنا الكريمة",
+      max_guests: Math.max(1, parseInt(urlParams.get("seats") || "2", 10) || 2),
+      confirmed_count: 1,
+      status: "pending"
+    };
+
+    const lockedView = document.getElementById("lockedView");
+    const inviteEditable = document.getElementById("inviteEditable");
+    const openInvitationBtn = document.getElementById("openInvitationBtn");
+    const invitationContent = document.getElementById("invitationContent");
+    const guestNameDisplay = document.getElementById("guestNameDisplay");
+    const guestSeatsDisplay = document.getElementById("guestSeatsDisplay");
+    const guestsCountSelect = document.getElementById("guestsCountSelect");
+    const rsvpForm = document.getElementById("rsvpForm");
+    const rsvpIntroText = document.getElementById("rsvpIntroText");
+    const confirmBtn = document.getElementById("confirmBtn");
+    const declineBtn = document.getElementById("declineBtn");
+    const rsvpStatusMsg = document.getElementById("rsvpStatusMsg");
+    const thankYouBanner = document.getElementById("thankYouBanner");
+    const thankYouSubText = document.getElementById("thankYouSubText");
+    const ticketCard = document.getElementById("ticketCard");
+    const saveTicketBtn = document.getElementById("saveTicketBtn");
+    const saveLockedTicketBtn = document.getElementById("saveLockedTicketBtn");
+    const audioToggleBtn = document.getElementById("audioToggleBtn");
+    const bgAudio = document.getElementById("bgAudio");
+    const googleMapsLink = document.getElementById("googleMapsLink");
+
+    googleMapsLink.href = CONFIG.MAPS_URL;
+    let venueQrRendered = false;
+    let audioPlaying = false;
+
+    async function tryAutoplayImmediate() {
+      if (!bgAudio) return;
+      try {
+        bgAudio.muted = false;
+        await bgAudio.play();
+        audioPlaying = true;
+        audioToggleBtn.textContent = "♫ الصوت يعمل";
+      } catch (_) {
+        audioPlaying = false;
+        audioToggleBtn.textContent = "♪ الصوت متوقف";
+      }
+    }
+
+    async function toggleAudioPlayback(forcePlay = false) {
+      if (!bgAudio) return;
+      if (forcePlay) {
+        await tryAutoplayImmediate();
+        return;
+      }
+      if (bgAudio.paused) {
+        await tryAutoplayImmediate();
+      } else {
+        bgAudio.pause();
+        audioPlaying = false;
+        audioToggleBtn.textContent = "♪ الصوت متوقف";
+      }
+    }
+
+    tryAutoplayImmediate();
+    window.addEventListener("load", tryAutoplayImmediate);
+
+    ["pointerdown", "touchstart", "click"].forEach((evtName) => {
+      document.addEventListener(
+        evtName,
+        () => {
+          if (!audioPlaying && bgAudio && bgAudio.paused) {
+            tryAutoplayImmediate();
+          }
+        },
+        { once: true, passive: true }
+      );
+    });
+
+    function renderQrIntoContainer(containerId, textValue, size = 156) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      container.innerHTML = "";
+
+      const img = document.createElement("img");
+      img.alt = "QR Code";
+      img.width = size;
+      img.height = size;
+      img.src = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=4&data=${encodeURIComponent(textValue)}`;
+      container.appendChild(img);
+    }
+
+    function renderVenueQR() {
+      if (venueQrRendered) return;
+      renderQrIntoContainer("venueQrCode", CONFIG.MAPS_URL, 136);
+      venueQrRendered = true;
+    }
+
+    function buildEntryPayload(count) {
+      return JSON.stringify({
+        guest_id: currentGuest.id,
+        guest_name: currentGuest.guest_name,
+        section: "نساء",
+        confirmed_count: Number(count),
+        venue: "قاعة ميان (P4)"
+      });
+    }
+
+    function showLockedScreen(status, count) {
+      inviteEditable.classList.add("hidden");
+      lockedView.classList.add("active");
+      document.getElementById("lockedGuestName").textContent = currentGuest.guest_name;
+
+      const lockedTicketCard = document.getElementById("lockedTicketCard");
+      if (status === "confirmed") {
+        document.getElementById("lockedMessage").textContent =
+          `تم إرسال ردكم بتأكيد الحضور (${count}) وشكراً لمشاركتنا الفرحة.`;
+        lockedTicketCard.classList.add("visible");
+        lockedTicketCard.style.display = "block";
+        document.getElementById("lockedTicketDetails").textContent =
+          `قسم النساء • عدد الحضور: ${count} • الجمعة 15 يناير 2027 • قاعة ميان (P4)`;
+        renderQrIntoContainer("lockedEntryQrCode", buildEntryPayload(count), 156);
+      } else {
+        document.getElementById("lockedMessage").textContent =
+          "تم إرسال ردكم بالاعتذار بكل تقدير، ونتمنى لكم دوام الأفراح والمسرات.";
+        lockedTicketCard.classList.remove("visible");
+        lockedTicketCard.style.display = "none";
+      }
+    }
+
+    function applySubmittedState(status, count, shouldScroll = false) {
+      rsvpForm.classList.add("hidden");
+      rsvpIntroText.textContent = "تم تسجيل ردكم ولا يمكن إرساله مرة أخرى.";
+      thankYouBanner.classList.add("visible");
+
+      if (status === "confirmed") {
+        thankYouSubText.textContent =
+          `تم إرسال ردكم بتأكيد الحضور (${count}) وشكراً لمشاركتنا الفرحة.`;
+        ticketCard.classList.add("visible");
+        ticketCard.style.display = "block";
+        document.getElementById("ticketGuestName").textContent = currentGuest.guest_name;
+        document.getElementById("ticketDetails").textContent =
+          `قسم النساء • عدد الحضور: ${count} • الجمعة 15 يناير 2027 • قاعة ميان (P4)`;
+        renderQrIntoContainer("entryQrCode", buildEntryPayload(count), 156);
+        if (shouldScroll) {
+          ticketCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      } else {
+        thankYouSubText.textContent =
+          "تم إرسال ردكم بالاعتذار بكل تقدير، ونتمنى لكم دوام الأفراح والمسرات.";
+        ticketCard.classList.remove("visible");
+        ticketCard.style.display = "none";
+        if (shouldScroll) {
+          thankYouBanner.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+    }
+
+    function renderGuestUI(onInitialLoad = false) {
+      guestNameDisplay.textContent = currentGuest.guest_name;
+      guestSeatsDisplay.textContent = `قسم النساء • حتى ${currentGuest.max_guests} مقاعد`;
+
+      guestsCountSelect.innerHTML = "";
+      for (let i = 1; i <= currentGuest.max_guests; i++) {
+        const opt = document.createElement("option");
+        opt.value = i;
+        opt.textContent = i === 1 ? "شخص واحد (1)" : i === 2 ? "شخصان (2)" : `${i} أشخاص`;
+        if (i === (currentGuest.confirmed_count || 1)) opt.selected = true;
+        guestsCountSelect.appendChild(opt);
+      }
+
+      let lockedStatus = null;
+      let lockedCount = currentGuest.confirmed_count || 1;
+
+      if (currentGuest.status === "confirmed" || currentGuest.status === "declined") {
+        lockedStatus = currentGuest.status;
+        lockedCount = Number(currentGuest.confirmed_count) || 0;
+      } else if (localLockKey) {
+        try {
+          const saved = JSON.parse(localStorage.getItem(localLockKey) || "null");
+          if (saved && (saved.status === "confirmed" || saved.status === "declined")) {
+            lockedStatus = saved.status;
+            lockedCount = Number(saved.count) || 0;
+          }
+        } catch (_) {}
+      }
+
+      if (lockedStatus) {
+        currentGuest.status = lockedStatus;
+        currentGuest.confirmed_count = lockedCount;
+        if (onInitialLoad) {
+          showLockedScreen(lockedStatus, lockedCount);
+        } else {
+          applySubmittedState(lockedStatus, lockedCount, true);
+        }
+      }
+    }
+
+    async function loadGuestFromSupabase() {
+      renderGuestUI(true);
+
+      if (!supabaseClient || !guestId) {
+        return;
+      }
+
+      try {
+        const { data, error } = await supabaseClient
+          .from("guests")
+          .select("id, guest_name, max_guests, status, confirmed_count, checked_in")
+          .eq("id", guestId)
+          .single();
+
+        if (!error && data) {
+          currentGuest = {
+            id: data.id,
+            guest_name: data.guest_name || currentGuest.guest_name,
+            max_guests: Math.max(1, Number(data.max_guests) || 2),
+            confirmed_count: Number(data.confirmed_count) || 1,
+            status: data.status || "pending"
+          };
+          renderGuestUI(true);
+        }
+      } catch (err) {
+        console.warn("تعذر جلب بيانات الضيفة:", err);
+      }
+    }
+
+    openInvitationBtn.addEventListener("click", () => {
+      invitationContent.classList.add("open");
+      renderVenueQR();
+      toggleAudioPlayback(true);
+      document.getElementById("frame-2").scrollIntoView({ behavior: "smooth" });
+    });
+
+    audioToggleBtn.addEventListener("click", () => {
+      toggleAudioPlayback(false);
+    });
+
+    function updateCountdown() {
+      const target = new Date(CONFIG.EVENT_DATE_ISO).getTime();
+      const now = Date.now();
+      const diff = Math.max(0, target - now);
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diff / (1000 * 60)) % 60);
+      const seconds = Math.floor((diff / 1000) % 60);
+
+      document.getElementById("cdDays").textContent = String(days).padStart(2, "0");
+      document.getElementById("cdHours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cdMinutes").textContent = String(minutes).padStart(2, "0");
+      document.getElementById("cdSeconds").textContent = String(seconds).padStart(2, "0");
+    }
+
+    setInterval(updateCountdown, 1000);
+    updateCountdown();
+
+    document.getElementById("addToCalendarBtn").addEventListener("click", () => {
+      const icsContent = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Wedding Invitation//Women Section//AR",
+        "BEGIN:VEVENT",
+        "SUMMARY:حفل زفاف عبدالرحمن ورقية - قسم النساء",
+        "DTSTART:20270115T190000Z",
+        "DTEND:20270115T230000Z",
+        `LOCATION:${CONFIG.VENUE_TEXT}`,
+        "DESCRIPTION:دعوة زفاف - قسم النساء - قاعة ميان (P4)",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("\r\n");
+
+      const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "wedding-invitation-women.ics";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+
+    async function saveRsvp(status, count) {
+      if (currentGuest.status === "confirmed" || currentGuest.status === "declined") {
+        applySubmittedState(currentGuest.status, currentGuest.confirmed_count, true);
+        return;
+      }
+
+      confirmBtn.disabled = true;
+      declineBtn.disabled = true;
+      rsvpStatusMsg.textContent = "جاري إرسال ردكم...";
+
+      let savedToDb = false;
+
+      if (supabaseClient && guestId) {
+        try {
+          const { data: latestRow, error: readErr } = await supabaseClient
+            .from("guests")
+            .select("status, confirmed_count")
+            .eq("id", guestId)
+            .single();
+
+          if (!readErr && latestRow && (latestRow.status === "confirmed" || latestRow.status === "declined")) {
+            currentGuest.status = latestRow.status;
+            currentGuest.confirmed_count = Number(latestRow.confirmed_count) || 0;
+            rsvpStatusMsg.textContent = "تم إرسال ردكم مسبقاً.";
+            applySubmittedState(currentGuest.status, currentGuest.confirmed_count, true);
+            return;
+          }
+
+          const { error } = await supabaseClient
+            .from("guests")
+            .update({
+              status,
+              confirmed_count: count,
+              responded_at: new Date().toISOString()
+            })
+            .eq("id", guestId)
+            .eq("status", "pending");
+
+          if (error) throw error;
+          savedToDb = true;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      currentGuest.status = status;
+      currentGuest.confirmed_count = count;
+
+      if (localLockKey) {
+        try {
+          localStorage.setItem(localLockKey, JSON.stringify({ status, count }));
+        } catch (_) {}
+      }
+
+      rsvpStatusMsg.textContent = savedToDb
+        ? "تم إرسال ردكم وحفظه بنجاح."
+        : "تم إرسال ردكم.";
+
+      applySubmittedState(status, count, true);
+    }
+
+    confirmBtn.addEventListener("click", () => {
+      const selectedCount = parseInt(guestsCountSelect.value, 10) || 1;
+      saveRsvp("confirmed", selectedCount);
+    });
+
+    declineBtn.addEventListener("click", () => {
+      saveRsvp("declined", 0);
+    });
+
+    async function downloadTicketElement(targetElement, btnElement) {
+      btnElement.disabled = true;
+      const originalHtml = btnElement.innerHTML;
+      btnElement.textContent = "جاري الحفظ...";
+      try {
+        const canvas = await html2canvas(targetElement, {
+          backgroundColor: "#fffaf7",
+          scale: 2,
+          useCORS: true
+        });
+        const imageUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.href = imageUrl;
+        link.download = `ticket-${currentGuest.guest_name.replace(/\s+/g, "-")}.png`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (err) {
+        rsvpStatusMsg.textContent = "تعذر حفظ البطاقة كصورة، يمكنك التقاط لقطة شاشة.";
+      } finally {
+        btnElement.disabled = false;
+        btnElement.innerHTML = originalHtml;
+      }
+    }
+
+    saveTicketBtn.addEventListener("click", () => downloadTicketElement(ticketCard, saveTicketBtn));
+    saveLockedTicketBtn.addEventListener("click", () =>
+      downloadTicketElement(document.getElementById("lockedTicketCard"), saveLockedTicketBtn)
+    );
+
+    loadGuestFromSupabase();
+  </script>
+</body>
+</html>
